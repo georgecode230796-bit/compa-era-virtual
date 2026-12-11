@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <title>Compañera Virtual - Aria</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #escenario {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+
+    /* Aria sentada sobre la silla gamer */
+    #personaje-wrap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      user-select: none;
+      z-index: 20;
+      animation: respiracion 4s ease-in-out infinite;
+    }
+
+    #personaje-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.25));
+    }
+
+    /* Animación suave de respiración */
+    @keyframes respiracion {
+      0%, 100% {
+        transform: translateX(-50%) translateY(0px);
+      }
+      50% {
+        transform: translateX(-50%) translateY(-4px);
+      }
+    }
+
+    #modo-negro {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 999;
+      display: none;
+      cursor: pointer;
+    }
+
+    #modo-negro.activo {
+      display: block;
+    }
+
+    .pista-discreta {
+      position: fixed;
+      bottom: 10px;
+      right: 12px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      user-select: none;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Ajustes para pantalla vertical */
+    @media screen and (orientation: portrait) {
+      #escenario {
+        background-image: url("fondo_ver.jpeg");
+      }
+
+      #personaje-wrap {
+        width: min(330px, 74vw);
+        bottom: 18.5vh;
+      }
+    }
+
+    /* Ajustes para pantalla horizontal */
+    @media screen and (orientation: landscape) {
+      #escenario {
+        background-image: url("fondo_hor.jpeg");
+      }
+
+      #personaje-wrap {
+        width: min(215px, 26vw);
+        bottom: 13.5vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="escenario" onclick="alternarModoNegro()">
+    <div id="personaje-wrap">
+      <img id="personaje-img" src="aria_nvers.png" alt="Aria sentada en su silla gamer" />
+    </div>
+
+    <div class="pista-discreta">Toca o usa el botón para negro</div>
+  </main>
+
+  <div id="modo-negro" onclick="alternarModoNegro()" title="Modo negro activo"></div>
+
+  <script>
+    const capaNegra = document.getElementById("modo-negro");
+    let estaEnNegro = false;
+
+    function activarModoNegro() {
+      estaEnNegro = true;
+      capaNegra.classList.add("activo");
+    }
+
+    function desactivarModoNegro() {
+      estaEnNegro = false;
+      capaNegra.classList.remove("activo");
+    }
+
+    function alternarModoNegro() {
+      if (estaEnNegro) {
+        desactivarModoNegro();
+      } else {
+        activarModoNegro();
+      }
+    }
+
+    window.addEventListener("keydown", (evento) => {
+      if (
+        evento.key === "AudioVolumeUp" ||
+        evento.key === "AudioVolumeDown" ||
+        evento.key === " "
+      ) {
+        evento.preventDefault();
+        alternarModoNegro();
+      }
+    });
+  </script>
+</body>
+</html>
