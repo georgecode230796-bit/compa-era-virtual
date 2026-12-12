@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <title>Compañera Virtual - Aria</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #escenario {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+      cursor: pointer;
+      transition: background-image 0.4s ease;
+    }
+
+    /* Aria sentada sobre el asiento */
+    #personaje-wrap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      user-select: none;
+      z-index: 20;
+      animation: respiracion 4s ease-in-out infinite;
+    }
+
+    #personaje-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.25));
+    }
+
+    @keyframes respiracion {
+      0%, 100% {
+        transform: translateX(-50%) translateY(0px);
+      }
+      50% {
+        transform: translateX(-50%) translateY(-4px);
+      }
+    }
+
+    /* Botón glassmorphism para abrir el chat */
+    #btn-chat {
+      position: fixed;
+      right: 16px;
+      bottom: 34px;
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(18, 22, 36, 0.38);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    #btn-chat:active {
+      transform: scale(0.94);
+      background: rgba(30, 36, 58, 0.52);
+    }
+
+    #btn-chat img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    /* Burbuja de conversación */
+    #burbuja-chat {
+      position: fixed;
+      right: 16px;
+      bottom: 108px;
+      width: min(320px, calc(100vw - 32px));
+      background: rgba(16, 20, 34, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 12px;
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 35;
+      display: none;
+    }
+
+    #burbuja-chat.abierto {
+      display: block;
+    }
+
+    .chat-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.75);
+      margin-bottom: 8px;
+    }
+
+    .chat-cerrar {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    #respuesta-aria {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+      min-height: 44px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    #entrada-chat {
+      flex: 1;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    #entrada-chat::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .chat-enviar {
+      border-radius: 10px;
+      border: none;
+      background: #4f7cff;
+      color: #ffffff;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #modo-negro {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 999;
+      display: none;
+      cursor: pointer;
+    }
+
+    #modo-negro.activo {
+      display: block;
+    }
+
+    .pista-discreta {
+      position: fixed;
+      bottom: 10px;
+      right: 12px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      user-select: none;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Ajustes para pantalla vertical */
+    @media screen and (orientation: portrait) {
+      #personaje-wrap {
+        width: min(330px, 74vw);
+        bottom: 22.5vh;
+      }
+    }
+
+    /* Ajustes para pantalla horizontal */
+    @media screen and (orientation: landscape) {
+      #personaje-wrap {
+        width: min(210px, 25vw);
+        bottom: 16.5vh;
+      }
+
+      #burbuja-chat {
+        bottom: 104px;
+        width: min(300px, 42vw);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="escenario" onclick="alternarModoNegro()">
+    <div id="personaje-wrap">
+      <img id="personaje-img" src="aria_nvers.png" alt="Aria sentada en su asiento" />
+    </div>
+
+    <button id="btn-chat" type="button" aria-label="Abrir chat con Aria" onclick="alternarChat(event)">
+      <img src="boton_aria.png" alt="Chat con Aria" />
+    </button>
+
+    <section id="burbuja-chat" onclick="event.stopPropagation()">
+      <div class="chat-cabecera">
+        <span>💬 Aria</span>
+        <button class="chat-cerrar" type="button" onclick="cerrarChat(event)" aria-label="Cerrar chat">✕</button>
+      </div>
+      <div id="respuesta-aria">¡Hola! Aquí estoy, ¿de qué platicamos?</div>
+      <form class="chat-form" onsubmit="enviarMensaje(event)">
+        <input id="entrada-chat" type="text" placeholder="Escríbele algo a Aria..." autocomplete="off" />
+        <button class="chat-enviar" type="submit">Enviar</button>
+      </form>
+    </section>
+
+    <div class="pista-discreta">Toca o usa el botón para negro</div>
+  </main>
+
+  <div id="modo-negro" onclick="alternarModoNegro()" title="Modo negro activo"></div>
+
+  <script>
+    const capaNegra = document.getElementById("modo-negro");
+    const escenario = document.getElementById("escenario");
+    const personajeImg = document.getElementById("personaje-img");
+    const burbujaChat = document.getElementById("burbuja-chat");
+    const entradaChat = document.getElementById("entrada-chat");
+    const respuestaAria = document.getElementById("respuesta-aria");
+    let estaEnNegro = false;
+
+    const ASSETS = {
+      dia: {
+        avatar: "aria_nvers.png",
+        fondoVertical: "fondo_ver.jpeg",
+        fondoHorizontal: "fondo_hor.jpeg"
+      },
+      noche: {
+        avatar: "aria_ver_noche.png",
+        fondoVertical: "fondo_noche_ver.jpeg",
+        fondoHorizontal: "fondo_noche_hor.jpeg"
+      }
+    };
+
+    function esHorarioNocturno() {
+      const horaActual = new Date().getHours();
+      return horaActual >= 19 || horaActual < 6;
+    }
+
+    function aplicarAmbientePorHorario() {
+      const esNoche = esHorarioNocturno();
+      const esHorizontal = window.matchMedia("(orientation: landscape)").matches;
+      const tema = esNoche ? ASSETS.noche : ASSETS.dia;
+
+      personajeImg.src = tema.avatar;
+      personajeImg.alt = esNoche
+        ? "Aria en pijama sentada"
+        : "Aria sentada en su silla gamer";
+
+      escenario.style.backgroundImage = `url("${esHorizontal ? tema.fondoHorizontal : tema.fondoVertical}")`;
+    }
+
+    function alternarChat(evento) {
+      evento.stopPropagation();
+      burbujaChat.classList.toggle("abierto");
+      if (burbujaChat.classList.contains("abierto")) {
+        entradaChat.focus();
+      }
+    }
+
+    function cerrarChat(evento) {
+      evento.stopPropagation();
+      burbujaChat.classList.remove("abierto");
+    }
+
+    function responderComoAria(texto) {
+      const limpio = texto.toLowerCase().trim();
+      const deNoche = esHorarioNocturno();
+
+      if (limpio.includes("hola") || limpio.includes("buenas")) {
+        return deNoche
+          ? "¡Hola! Ya ando con mi pijama lista para descansar, ¿cómo te fue hoy?"
+          : "¡Hola! Qué gusto saludarte por aquí, ¿en qué andas?";
+      }
+      if (limpio.includes("cansado") || limpio.includes("sueño") || limpio.includes("descansar")) {
+        return "Si ya toca descansar, aquí te acompaño un rato y cuando quieras pasamos a modo negro.";
+      }
+      if (limpio.includes("noche") || limpio.includes("pijama")) {
+        return deNoche
+          ? "Sí, ya es de noche y estoy cómoda en el puff."
+          : "Ahorita es de día, pero en la noche cambio a pijama y cuarto morado.";
+      }
+      return deNoche
+        ? Te escucho: "${texto}". Por aquí sigo tranquila en modo nocturno.
+        : Te escucho: "${texto}". ¿Qué más te gustaría probar hoy?;
+    }
+
+    function enviarMensaje(evento) {
+      evento.preventDefault();
+      evento.stopPropagation();
+      const texto = entradaChat.value.trim();
+      if (!texto) return;
+
+      respuestaAria.textContent = responderComoAria(texto);
+      entradaChat.value = "";
+    }
+
+    function activarModoNegro() {
+      estaEnNegro = true;
+      capaNegra.classList.add("activo");
+    }
+
+    function desactivarModoNegro() {
+      estaEnNegro = false;
+      capaNegra.classList.remove("activo");
+    }
+
+    function alternarModoNegro() {
+      if (estaEnNegro) {
+        desactivarModoNegro();
+      } else {
+        activarModoNegro();
+      }
+    }
+
+    window.addEventListener("keydown", (evento) => {
+      if (
+        evento.key === "AudioVolumeUp" ||
+        evento.key === "AudioVolumeDown" ||
+        evento.key === " "
+      ) {
+        evento.preventDefault();
+        alternarModoNegro();
+      }
+    });
+
+    aplicarAmbientePorHorario();
+    window.addEventListener("resize", aplicarAmbientePorHorario);
+    window.addEventListener("orientationchange", aplicarAmbientePorHorario);
+    setInterval(aplicarAmbientePorHorario, 60000);
+  </script>
+</body>
+</html>
